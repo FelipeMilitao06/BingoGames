@@ -46,10 +46,36 @@
     backdrop-filter: blur(20px);
     border-bottom: 1px solid var(--border);
   }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .sidebar-toggle-btn {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.04);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 20px;
+    transition: all 0.2s;
+  }
+  .sidebar-toggle-btn:hover {
+    background: rgba(0,229,255,0.08);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
   .logo {
     display: flex;
     align-items: center;
-    gap: 32px;
+    gap: 20px;
   }
   .site-name {
     font-family: 'Orbitron', monospace;
@@ -107,6 +133,7 @@
     display: grid;
     grid-template-columns: 340px 1fr;
     min-height: calc(100vh - 90px);
+    transition: grid-template-columns 0.25s ease;
   }
 
   /* SIDEBAR */
@@ -120,6 +147,20 @@
     flex-direction: column;
     gap: 28px;
     height: calc(100vh - 90px);
+    transition: all 0.25s ease;
+  }
+
+  body.sidebar-collapsed .main {
+    grid-template-columns: 0 1fr;
+  }
+
+  body.sidebar-collapsed .sidebar {
+    width: 0;
+    padding: 0;
+    border-right: 0;
+    opacity: 0;
+    pointer-events: none;
+    overflow: hidden;
   }
   .section-label {
     font-family: 'Orbitron', monospace;
@@ -1022,7 +1063,7 @@
   .bingo-card.theme-xbox-showcase { background: radial-gradient(circle at 72% 18%, #c8ff87 0%, #4ccf4e 24%, #147638 62%, #08332f 100%); }
   .bingo-card.theme-nintendo-direct { background: linear-gradient(180deg, #ed1c24 0%, #a4151d 100%); }
   .bingo-card.theme-sgf { background: linear-gradient(135deg, #c549ff 0%, #4d8be8 48%, #f2b85a 100%); }
-  .bingo-card.theme-tga { background: linear-gradient(160deg, #151006 0%, #231406 45%, #3b1908 72%, #d92714 100%); }
+  .bingo-card.theme-tga { background: linear-gradient(160deg, #302316 0%, #412716 45%, #592910 72%, #d92714 100%); }
   .bingo-card.theme-custom { background: linear-gradient(90deg, #004aad 0%, #cb6ce6 100%); }
 
   @media (max-width: 900px) {
@@ -1038,19 +1079,30 @@
     .bingo-card { box-shadow: none !important; }
   }
 
+
+  /* Consistent typography throughout the sidebar. */
+  .sidebar,
+  .sidebar * {
+    font-family: 'Inter', sans-serif;
+  }
+
+
 </style>
 </head>
 <body>
 
 <header>
-  <div class="logo">
-  <img src="LogoNoBG.png" alt="Logo" class="logo-img">
-  <span class="site-name">Bingo Games Maker</span>
+  <div class="header-left">
+    <button class="sidebar-toggle-btn" id="sidebarToggle" aria-label="Close sidebar" onclick="toggleSidebar()">×</button>
+    <div class="logo">
+      <img src="LogoNoBG.png" alt="Logo" class="logo-img">
+      <span class="site-name">Bingo Games Maker</span>
+    </div>
   </div>
-<div class="header-actions">
-  <button class="btn btn-ghost" onclick="clearAllCells()">Clear Board</button>
-  <button class="btn btn-primary" onclick="openExportModal()">Export</button>
-</div>
+  <div class="header-actions">
+    <button class="btn btn-ghost" onclick="clearAllCells()">Clear Board</button>
+    <button class="btn btn-primary" onclick="openExportModal()">Export</button>
+  </div>
 </header>
 
 <div class="main">
@@ -1510,6 +1562,16 @@ function updateCustomColor(color) {
     card.style.background = `linear-gradient(135deg, rgb(${Math.round(r*0.2)},${Math.round(g*0.2)},${Math.round(b*0.2)}), ${color})`;
     card.style.borderColor = 'transparent';
     card.style.boxShadow = 'none';
+  }
+}
+
+function toggleSidebar() {
+  const body = document.body;
+  const button = document.getElementById('sidebarToggle');
+  const collapsed = body.classList.toggle('sidebar-collapsed');
+  if (button) {
+    button.textContent = collapsed ? '☰' : '×';
+    button.setAttribute('aria-label', collapsed ? 'Open sidebar' : 'Close sidebar');
   }
 }
 
